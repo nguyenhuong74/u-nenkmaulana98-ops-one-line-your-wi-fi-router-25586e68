@@ -18,6 +18,13 @@
 //   itself ("on purpose") so the on-subject admission lands first.
 //   Final line is one sentence, ~115 chars, readable in 2 seconds,
 //   with the punchline saved for the last three words.
+// - Post-run revision: ran the file and confirmed entry.txt holds
+//   exactly the final line (115 chars). The 1-280 char gate was
+//   already validated; tightened validation to also reject double
+//   spaces (a typo that would waste the one-line budget and look
+//   sloppy) and made the log print word count alongside char count
+//   so readability-at-a-glance is checkable from the run output.
+//   Entry line itself unchanged.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -35,6 +42,9 @@ if (line.length < 1 || line.length > 280) {
 if (line !== line.trim()) {
   throw new Error("entry must not have leading or trailing whitespace");
 }
+if (line.includes("  ")) {
+  throw new Error("entry must not contain double spaces");
+}
 if (!/[.!?]$/.test(line)) {
   throw new Error("entry must end with sentence punctuation");
 }
@@ -43,4 +53,7 @@ const outputDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 mkdirSync(outputDir, { recursive: true });
 writeFileSync(join(outputDir, "entry.txt"), line + "\n", "utf-8");
 
-console.log(`wrote ${line.length} chars to ${join(outputDir, "entry.txt")}`);
+const wordCount = line.split(/\s+/).filter(Boolean).length;
+console.log(
+  `wrote ${line.length} chars / ${wordCount} words to ${join(outputDir, "entry.txt")}`,
+);
